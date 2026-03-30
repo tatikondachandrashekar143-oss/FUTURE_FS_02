@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadOS — Neural CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500;600;700;800;900&family=Fira+Code:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060d1a;
+  --bg2:#0a1628;
+  --surface:rgba(10,22,46,0.7);
+  --surface2:rgba(15,30,60,0.6);
+  --glass:rgba(255,255,255,0.04);
+  --glass2:rgba(255,255,255,0.08);
+  --border:rgba(0,212,255,0.15);
+  --border2:rgba(0,212,255,0.35);
+  --ink:#e8f4ff;
+  --ink2:#a8c8e8;
+  --muted:rgba(168,200,232,0.55);
+  --muted2:rgba(168,200,232,0.3);
+  --cyan:#00d4ff;
+  --cyan2:#00a8cc;
+  --violet:#9b5de5;
+  --violet2:#7c3aed;
+  --green:#00ff88;
+  --amber:#ffb703;
+  --red:#ff3b6b;
+  --blue:#3b82f6;
+  --new:#3b82f6;
+  --contacted:#ffb703;
+  --converted:#00ff88;
+  --lost:#ff3b6b;
+  --font:'Exo 2',sans-serif;
+  --mono:'Fira Code',monospace;
+  --display:'Orbitron',sans-serif;
+  --radius:10px;
+  --radius2:16px;
+  --glow-cyan:0 0 20px rgba(0,212,255,0.3),0 0 60px rgba(0,212,255,0.1);
+  --glow-violet:0 0 20px rgba(155,93,229,0.4),0 0 60px rgba(155,93,229,0.1);
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg:0 20px 60px rgba(0,0,0,0.6);
+}
+
+html{font-size:15px;scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font);min-height:100vh;
+  line-height:1.6;overflow-x:hidden;
+}
+
+/* ── ANIMATED GRID BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.04) 1px,transparent 1px);
+  background-size:50px 50px;
+  animation:gridPan 30s linear infinite;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%,rgba(0,212,255,0.06) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 80%,rgba(155,93,229,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(0,255,136,0.03) 0%,transparent 70%);
+}
+@keyframes gridPan{0%{background-position:0 0}100%{background-position:50px 50px}}
+
+/* ── LOGIN ── */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;position:fixed;inset:0;z-index:1000;
+  background:var(--bg);
+  transition:opacity 0.5s,transform 0.5s;
+}
+#login-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.05)}
+
+.login-box{
+  position:relative;z-index:1;
+  background:rgba(10,22,46,0.85);
+  border:1px solid var(--border2);
+  border-radius:var(--radius2);
+  padding:3rem 2.8rem;
+  width:min(440px,92vw);
+  box-shadow:var(--glow-cyan),var(--shadow-lg);
+  backdrop-filter:blur(20px);
+  animation:loginReveal 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+@keyframes loginReveal{
+  0%{opacity:0;transform:translateY(30px) scale(0.96)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.login-box::before{
+  content:'';position:absolute;inset:0;border-radius:var(--radius2);
+  background:linear-gradient(135deg,rgba(0,212,255,0.08) 0%,transparent 50%,rgba(155,93,229,0.05) 100%);
+  pointer-events:none;
+}
+.login-logo{
+  font-family:var(--display);font-size:1.8rem;font-weight:800;
+  color:var(--cyan);letter-spacing:0.12em;margin-bottom:0.2rem;
+  text-shadow:var(--glow-cyan);
+}
+.login-logo .version{
+  font-family:var(--mono);font-size:0.6rem;color:var(--muted);
+  letter-spacing:0.2em;font-weight:400;display:block;margin-top:0.1rem;
+}
+.login-sub{color:var(--muted);font-size:0.78rem;margin-bottom:2.8rem;font-family:var(--mono);letter-spacing:0.05em}
+.login-label{
+  font-size:0.65rem;font-weight:600;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--cyan);
+  display:block;margin-bottom:0.5rem;font-family:var(--mono);
+}
+.login-input{
+  width:100%;padding:0.85rem 1.1rem;
+  background:rgba(0,212,255,0.05);
+  border:1px solid var(--border);
+  border-radius:var(--radius);font-family:var(--mono);font-size:0.88rem;
+  color:var(--ink);outline:none;transition:all 0.3s;margin-bottom:1.3rem;
+  letter-spacing:0.05em;
+}
+.login-input:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,212,255,0.12),var(--glow-cyan);
+  background:rgba(0,212,255,0.08);
+}
+.login-input::placeholder{color:var(--muted2)}
+.login-btn{
+  width:100%;padding:0.9rem;
+  background:linear-gradient(135deg,var(--cyan),var(--cyan2));
+  color:var(--bg);border:none;border-radius:var(--radius);
+  font-family:var(--display);font-weight:700;font-size:0.85rem;
+  letter-spacing:0.15em;cursor:pointer;
+  transition:all 0.3s;position:relative;overflow:hidden;
+}
+.login-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);transition:transform 0.5s;
+}
+.login-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--glow-cyan);
+}
+.login-btn:hover::after{transform:translateX(100%)}
+.login-error{
+  color:var(--red);font-size:0.75rem;margin-top:0.8rem;display:none;
+  font-family:var(--mono);letter-spacing:0.05em;
+  text-shadow:0 0 10px rgba(255,59,107,0.5);
+}
+.login-hint{font-size:0.68rem;color:var(--muted2);margin-top:1.5rem;text-align:center;font-family:var(--mono)}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+#app.visible{display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:rgba(6,13,26,0.85);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(20px);
+  box-shadow:0 1px 0 rgba(0,212,255,0.1),0 4px 20px rgba(0,0,0,0.4);
+}
+.tb-logo{
+  font-family:var(--display);font-size:1.2rem;font-weight:800;
+  color:var(--cyan);letter-spacing:0.15em;
+  text-shadow:var(--glow-cyan);
+}
+.tb-logo span{color:var(--ink2);font-weight:400;font-size:0.8rem;letter-spacing:0.08em;margin-left:0.4rem;font-family:var(--mono)}
+.tb-right{display:flex;align-items:center;gap:1.2rem}
+.tb-time{
+  font-family:var(--mono);font-size:0.72rem;color:var(--cyan);
+  background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);
+  padding:0.3rem 0.7rem;border-radius:6px;letter-spacing:0.05em;
+}
+.tb-user{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;font-weight:600}
+.tb-avatar{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:0.7rem;font-weight:700;font-family:var(--mono);
+  box-shadow:var(--glow-cyan);
+}
+.tb-logout{
+  font-size:0.7rem;color:var(--muted);cursor:pointer;
+  padding:0.3rem 0.75rem;border:1px solid var(--border);
+  border-radius:6px;transition:all 0.2s;font-family:var(--mono);letter-spacing:0.05em;
+}
+.tb-logout:hover{border-color:var(--red);color:var(--red);box-shadow:0 0 12px rgba(255,59,107,0.2)}
+
+/* ── LAYOUT ── */
+.main-layout{display:flex;flex:1}
+.sidebar{
+  width:230px;flex-shrink:0;
+  background:rgba(6,13,26,0.6);
+  border-right:1px solid var(--border);
+  padding:1.8rem 0;backdrop-filter:blur(20px);
+}
+.sidebar-section{padding:0 1rem;margin-bottom:2rem}
+.sidebar-label{
+  font-size:0.58rem;font-weight:600;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--cyan);
+  padding:0 0.75rem;margin-bottom:0.75rem;display:block;
+  font-family:var(--mono);
+}
+.nav-item{
+  display:flex;align-items:center;gap:0.7rem;
+  padding:0.65rem 0.75rem;border-radius:var(--radius);
+  font-size:0.82rem;font-weight:500;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;margin-bottom:3px;
+  border:1px solid transparent;background:none;width:100%;text-align:left;
+  font-family:var(--font);letter-spacing:0.02em;
+}
+.nav-item:hover{
+  background:rgba(0,212,255,0.06);
+  border-color:rgba(0,212,255,0.15);color:var(--ink);
+}
+.nav-item.active{
+  background:rgba(0,212,255,0.1);
+  border-color:rgba(0,212,255,0.3);
+  color:var(--cyan);font-weight:600;
+  box-shadow:inset 0 0 20px rgba(0,212,255,0.05);
+}
+.nav-icon{font-size:0.95rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;
+  background:rgba(0,212,255,0.15);
+  color:var(--cyan);
+  font-size:0.6rem;font-weight:700;border-radius:99px;
+  padding:0.1rem 0.45rem;border:1px solid rgba(0,212,255,0.3);
+  font-family:var(--mono);
+}
+.nav-badge.nb-amber{background:rgba(255,183,3,0.15);color:var(--amber);border-color:rgba(255,183,3,0.3)}
+.nav-badge.nb-green{background:rgba(0,255,136,0.1);color:var(--green);border-color:rgba(0,255,136,0.3)}
+.nav-badge.nb-red{background:rgba(255,59,107,0.1);color:var(--red);border-color:rgba(255,59,107,0.3)}
+
+/* ── CONTENT ── */
+.content{flex:1;padding:2rem;overflow-y:auto;max-height:calc(100vh - 64px)}
+
+/* ── STATS CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem}
+.stat-card{
+  position:relative;overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius2);
+  padding:1.5rem 1.6rem;
+  transition:transform 0.3s,box-shadow 0.3s;
+  backdrop-filter:blur(16px);
+  cursor:default;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.stat-card.blue::before{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.stat-card.amber::before{background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+.stat-card.green::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.stat-card.cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.stat-card::after{
+  content:'';position:absolute;inset:0;border-radius:var(--radius2);
+  background:linear-gradient(135deg,var(--glass2) 0%,transparent 100%);pointer-events:none;
+}
+.stat-card:hover{transform:translateY(-4px)}
+.stat-card.blue:hover{box-shadow:0 8px 40px rgba(59,130,246,0.2),var(--shadow)}
+.stat-card.amber:hover{box-shadow:0 8px 40px rgba(255,183,3,0.2),var(--shadow)}
+.stat-card.green:hover{box-shadow:0 8px 40px rgba(0,255,136,0.2),var(--shadow)}
+.stat-card.cyan:hover{box-shadow:0 8px 40px rgba(0,212,255,0.2),var(--shadow)}
+.stat-num{
+  font-family:var(--display);font-size:2.4rem;font-weight:800;
+  letter-spacing:-0.02em;line-height:1;margin-bottom:0.4rem;
+}
+.stat-card.blue .stat-num{color:var(--blue);text-shadow:0 0 30px rgba(59,130,246,0.4)}
+.stat-card.amber .stat-num{color:var(--amber);text-shadow:0 0 30px rgba(255,183,3,0.4)}
+.stat-card.green .stat-num{color:var(--green);text-shadow:0 0 30px rgba(0,255,136,0.4)}
+.stat-card.cyan .stat-num{color:var(--cyan);text-shadow:0 0 30px rgba(0,212,255,0.4)}
+.stat-lbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.2em;font-weight:600;font-family:var(--mono)}
+.stat-icon{position:absolute;right:1.3rem;top:1.3rem;font-size:1.8rem;opacity:0.12}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:0.82rem;color:var(--muted)}
+.search-input{
+  width:100%;padding:0.7rem 1rem 0.7rem 2.6rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);font-family:var(--mono);font-size:0.82rem;
+  color:var(--ink);outline:none;transition:all 0.3s;letter-spacing:0.03em;
+  backdrop-filter:blur(10px);
+}
+.search-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,0.1)}
+.search-input::placeholder{color:var(--muted2)}
+.filter-select{
+  padding:0.7rem 1rem;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  font-family:var(--mono);font-size:0.78rem;color:var(--ink);
+  outline:none;cursor:pointer;backdrop-filter:blur(10px);
+  transition:border-color 0.2s;
+}
+.filter-select:focus{border-color:var(--cyan)}
+.btn{
+  padding:0.7rem 1.4rem;border-radius:var(--radius);
+  font-family:var(--display);font-weight:600;font-size:0.72rem;
+  letter-spacing:0.12em;border:none;cursor:pointer;
+  transition:all 0.3s;display:inline-flex;align-items:center;gap:0.4rem;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--cyan),var(--cyan2));
+  color:var(--bg);position:relative;overflow:hidden;
+}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);transition:transform 0.4s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--glow-cyan)}
+.btn-primary:hover::after{transform:translateX(100%)}
+.btn-ghost{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(0,212,255,0.1)}
+.btn-sm{padding:0.4rem 0.9rem;font-size:0.62rem}
+
+/* ── TABLE ── */
+.table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);overflow:hidden;backdrop-filter:blur(16px);
+}
+.leads-table{width:100%;border-collapse:collapse}
+.leads-table th{
+  background:rgba(0,212,255,0.04);
+  border-bottom:1px solid var(--border);
+  padding:0.8rem 1.1rem;text-align:left;
+  font-size:0.6rem;font-weight:600;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--cyan);
+  font-family:var(--mono);white-space:nowrap;
+}
+.leads-table td{
+  padding:1rem 1.1rem;border-bottom:1px solid rgba(0,212,255,0.06);
+  font-size:0.85rem;vertical-align:middle;transition:background 0.2s;
+}
+.leads-table tr:last-child td{border-bottom:none}
+.leads-table tr:hover td{background:rgba(0,212,255,0.03)}
+.lead-name{font-weight:600;color:var(--ink);letter-spacing:0.02em}
+.lead-email{font-size:0.72rem;color:var(--muted);font-family:var(--mono)}
+
+/* ── STATUS BADGES ── */
+.status-badge{
+  display:inline-flex;align-items:center;gap:0.35rem;
+  padding:0.25rem 0.7rem;border-radius:99px;
+  font-size:0.62rem;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;border:1px solid;font-family:var(--mono);
+}
+.badge-new{background:rgba(59,130,246,0.1);color:#60a5fa;border-color:rgba(59,130,246,0.3)}
+.badge-contacted{background:rgba(255,183,3,0.1);color:var(--amber);border-color:rgba(255,183,3,0.3)}
+.badge-converted{background:rgba(0,255,136,0.08);color:var(--green);border-color:rgba(0,255,136,0.3);text-shadow:0 0 8px rgba(0,255,136,0.4)}
+.badge-lost{background:rgba(255,59,107,0.1);color:var(--red);border-color:rgba(255,59,107,0.3)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 4px currentColor}
+.source-tag{
+  font-size:0.65rem;background:rgba(155,93,229,0.1);border:1px solid rgba(155,93,229,0.25);
+  color:rgba(180,150,240,0.9);padding:0.18rem 0.55rem;border-radius:6px;font-family:var(--mono);
+  letter-spacing:0.05em;
+}
+
+/* ── ACTION BUTTONS ── */
+.actions-cell{display:flex;align-items:center;gap:0.5rem}
+.icon-btn{
+  width:32px;height:32px;border-radius:8px;
+  border:1px solid var(--border);
+  background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.82rem;transition:all 0.2s;color:var(--muted);
+}
+.icon-btn:hover{
+  background:rgba(0,212,255,0.1);
+  color:var(--cyan);border-color:rgba(0,212,255,0.3);
+  box-shadow:0 0 10px rgba(0,212,255,0.15);
+}
+.icon-btn.del:hover{
+  background:rgba(255,59,107,0.1);color:var(--red);
+  border-color:rgba(255,59,107,0.3);box-shadow:0 0 10px rgba(255,59,107,0.15);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-state-icon{font-size:3rem;margin-bottom:1rem;opacity:0.3}
+.empty-state h3{font-size:1rem;color:var(--ink2);font-weight:600;margin-bottom:0.5rem;font-family:var(--mono)}
+.empty-state p{font-size:0.78rem;font-family:var(--mono)}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;
+  transition:opacity 0.3s;backdrop-filter:blur(8px);
+}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{
+  background:rgba(8,18,38,0.95);
+  border:1px solid var(--border2);
+  border-radius:var(--radius2);
+  width:min(600px,95vw);max-height:90vh;overflow-y:auto;
+  box-shadow:var(--glow-cyan),var(--shadow-lg);
+  transform:scale(0.92) translateY(20px);
+  transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  backdrop-filter:blur(30px);
+}
+.modal-bg.open .modal{transform:scale(1) translateY(0)}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 2rem;border-bottom:1px solid var(--border);
+}
+.modal-title{
+  font-family:var(--display);font-size:0.95rem;font-weight:700;
+  letter-spacing:0.12em;color:var(--cyan);text-transform:uppercase;
+}
+.modal-close{
+  width:34px;height:34px;border-radius:8px;
+  border:1px solid var(--border);background:none;cursor:pointer;
+  font-size:0.9rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.modal-close:hover{background:rgba(255,59,107,0.1);color:var(--red);border-color:rgba(255,59,107,0.3)}
+.modal-body{padding:1.5rem 2rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.form-group{display:flex;flex-direction:column;gap:0.4rem}
+.form-group.full{grid-column:span 2}
+.label{
+  font-size:0.6rem;font-weight:600;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--cyan);font-family:var(--mono);
+}
+.input,.select,.textarea{
+  padding:0.75rem 1rem;background:rgba(0,212,255,0.04);
+  border:1px solid var(--border);border-radius:var(--radius);
+  font-family:var(--mono);font-size:0.82rem;color:var(--ink);
+  outline:none;transition:all 0.2s;letter-spacing:0.03em;
+}
+.input:focus,.select:focus,.textarea:focus{
+  border-color:var(--cyan);background:rgba(0,212,255,0.07);
+  box-shadow:0 0 0 3px rgba(0,212,255,0.1);
+}
+.input::placeholder,.textarea::placeholder{color:var(--muted2)}
+.textarea{min-height:90px;resize:vertical}
+.modal-footer{
+  padding:1rem 2rem 1.5rem;
+  display:flex;align-items:center;justify-content:flex-end;gap:0.75rem;
+  border-top:1px solid var(--border);
+}
+
+/* ── NOTES PANEL ── */
+.notes-panel{
+  background:rgba(0,212,255,0.03);border-radius:var(--radius);
+  border:1px solid var(--border);padding:1.2rem;margin-top:1.2rem;
+}
+.notes-panel h4{
+  font-size:0.62rem;font-weight:600;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--cyan);margin-bottom:1rem;
+  font-family:var(--mono);
+}
+.note-item{
+  background:var(--glass2);border:1px solid var(--border);
+  border-radius:8px;padding:0.75rem 1rem;margin-bottom:0.6rem;
+}
+.note-text{font-size:0.8rem;color:var(--ink2);line-height:1.6;font-family:var(--mono)}
+.note-meta{font-size:0.62rem;color:var(--muted2);margin-top:0.3rem;font-family:var(--mono)}
+.note-add-row{display:flex;gap:0.5rem;margin-top:0.8rem}
+.note-add-row .input{flex:1;font-size:0.78rem}
+.no-notes{font-size:0.75rem;color:var(--muted2);text-align:center;padding:1rem;font-family:var(--mono)}
+
+/* ── QUICK STATUS ── */
+.status-select{
+  padding:0.25rem 0.6rem;border-radius:99px;font-family:var(--mono);
+  font-size:0.65rem;font-weight:600;border:1px solid;
+  outline:none;cursor:pointer;appearance:none;background:transparent;
+  letter-spacing:0.06em;
+}
+.status-new{color:#60a5fa;border-color:rgba(59,130,246,0.35);background:rgba(59,130,246,0.08)}
+.status-contacted{color:var(--amber);border-color:rgba(255,183,3,0.35);background:rgba(255,183,3,0.08)}
+.status-converted{color:var(--green);border-color:rgba(0,255,136,0.35);background:rgba(0,255,136,0.06)}
+.status-lost{color:var(--red);border-color:rgba(255,59,107,0.35);background:rgba(255,59,107,0.08)}
+
+/* ── VIEWS ── */
+.view{display:none;animation:viewIn 0.3s ease forwards}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:1.8rem}
+.page-title{
+  font-family:var(--display);font-size:1.4rem;font-weight:800;
+  letter-spacing:0.08em;line-height:1;color:var(--ink);
+  text-transform:uppercase;
+}
+.page-sub{font-size:0.72rem;color:var(--muted);margin-top:0.4rem;font-family:var(--mono);letter-spacing:0.05em}
+
+/* ── PIPELINE ── */
+.pipeline-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;align-items:start}
+.pipeline-col{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:1.1rem;
+  backdrop-filter:blur(16px);
+}
+.pipeline-col-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;padding-bottom:0.8rem;border-bottom:1px solid var(--border);
+}
+.pipeline-col-title{
+  font-size:0.62rem;font-weight:700;
+  letter-spacing:0.2em;text-transform:uppercase;font-family:var(--mono);
+}
+.pipeline-count{
+  font-size:0.62rem;font-weight:700;
+  background:var(--glass2);border:1px solid var(--border);
+  border-radius:99px;padding:0.1rem 0.5rem;color:var(--muted);
+  font-family:var(--mono);
+}
+.pipeline-card{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0.9rem;margin-bottom:0.6rem;
+  transition:all 0.2s;cursor:pointer;
+}
+.pipeline-card:hover{
+  background:rgba(0,212,255,0.05);border-color:rgba(0,212,255,0.3);
+  transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,212,255,0.1);
+}
+.pipeline-card-name{font-weight:600;font-size:0.83rem;margin-bottom:0.2rem;color:var(--ink)}
+.pipeline-card-email{font-size:0.68rem;color:var(--muted);font-family:var(--mono)}
+.pipeline-card-source{
+  font-size:0.6rem;color:rgba(180,150,240,0.8);margin-top:0.5rem;
+  background:rgba(155,93,229,0.08);border:1px solid rgba(155,93,229,0.2);
+  display:inline-block;padding:0.1rem 0.45rem;border-radius:4px;
+  font-family:var(--mono);letter-spacing:0.05em;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:rgba(6,13,26,0.95);border:1px solid var(--border);
+  color:var(--ink);padding:0.85rem 1.3rem;border-radius:var(--radius);
+  font-size:0.78rem;font-weight:500;font-family:var(--mono);
+  transform:translateY(30px);opacity:0;letter-spacing:0.04em;
+  transition:all 0.35s cubic-bezier(0.16,1,0.3,1);pointer-events:none;
+  display:flex;align-items:center;gap:0.6rem;backdrop-filter:blur(16px);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(0,255,136,0.4);box-shadow:0 0 20px rgba(0,255,136,0.15)}
+.toast.success::before{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.toast.error{border-color:rgba(255,59,107,0.4);box-shadow:0 0 20px rgba(255,59,107,0.15)}
+.toast.error::before{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+
+/* ── SECTION HEADER ── */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.2rem;
+}
+.section-title{
+  font-family:var(--mono);font-size:0.78rem;font-weight:500;
+  color:var(--ink2);letter-spacing:0.08em;text-transform:uppercase;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.section-title::before{
+  content:'';display:block;width:3px;height:16px;
+  background:var(--cyan);border-radius:2px;box-shadow:0 0 8px var(--cyan);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,212,255,0.4)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .pipeline-cols{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:span 1}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr}
+  .pipeline-cols{grid-template-columns:1fr}
+  .topbar{padding:0 1rem}
+  .content{padding:1rem}
+}
+
+/* SELECT OPTIONS */
+option{background:var(--bg2);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      LEAD<span style="color:var(--violet)">OS</span>
+      <span class="version">// NEURAL CRM v2.0</span>
+    </div>
+    <div class="login-sub">&gt; SYSTEM ACCESS REQUIRED — ADMIN PORTAL</div>
+    <label class="login-label" for="l-user">// USER_ID</label>
+    <input class="login-input" id="l-user" type="text" placeholder="admin" autocomplete="username" />
+    <label class="login-label" for="l-pass">// PASSKEY</label>
+    <input class="login-input" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="login-btn" onclick="doLogin()">AUTHENTICATE →</button>
+    <div class="login-error" id="login-error">⚠ ACCESS DENIED — Invalid credentials</div>
+    <div class="login-hint">// default: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo">LEAD<span style="color:var(--violet);font-family:var(--display)">OS</span> <span>// NEURAL CRM</span></div>
+    <div class="tb-right">
+      <div class="tb-time" id="clock">--:--</div>
+      <div class="tb-user">
+        <div class="tb-avatar">AD</div>
+        <span style="font-family:var(--mono);font-size:0.75rem;color:var(--ink2)">ADMIN</span>
+      </div>
+      <div class="tb-logout" onclick="doLogout()">[ EXIT ]</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <span class="sidebar-label">// NAVIGATION</span>
+        <button class="nav-item active" onclick="showView('dashboard')">
+          <span class="nav-icon">◈</span> DASHBOARD
+        </button>
+        <button class="nav-item" onclick="showView('leads')">
+          <span class="nav-icon">◉</span> ALL LEADS
+          <span class="nav-badge" id="sb-total">0</span>
+        </button>
+        <button class="nav-item" onclick="showView('pipeline')">
+          <span class="nav-icon">⟁</span> PIPELINE
+        </button>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">// STATUS FILTER</span>
+        <button class="nav-item" onclick="filterSidebar('new')">
+          <span class="nav-icon">●</span> NEW
+          <span class="nav-badge" id="sb-new">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('contacted')">
+          <span class="nav-icon">●</span> CONTACTED
+          <span class="nav-badge nb-amber" id="sb-contacted">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('converted')">
+          <span class="nav-icon">●</span> CONVERTED
+          <span class="nav-badge nb-green" id="sb-converted">0</span>
+        </button>
+        <button class="nav-item" onclick="filterSidebar('lost')">
+          <span class="nav-icon">●</span> LOST
+          <span class="nav-badge nb-red" id="sb-lost">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">&gt; real-time pipeline intelligence</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card blue">
+            <div class="stat-icon">⬡</div>
+            <div class="stat-num" id="s-new">0</div>
+            <div class="stat-lbl">// NEW_LEADS</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon">⬡</div>
+            <div class="stat-num" id="s-contacted">0</div>
+            <div class="stat-lbl">// CONTACTED</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">⬡</div>
+            <div class="stat-num" id="s-converted">0</div>
+            <div class="stat-lbl">// CONVERTED</div>
+          </div>
+          <div class="stat-card cyan">
+            <div class="stat-icon">⬡</div>
+            <div class="stat-num" id="s-total">0</div>
+            <div class="stat-lbl">// TOTAL_RECORDS</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">RECENT LEADS</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ NEW LEAD</button>
+        </div>
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>IDENTITY</th>
+                <th>SOURCE</th>
+                <th>STATUS</th>
+                <th>TIMESTAMP</th>
+                <th>OPS</th>
+              </tr>
+            </thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── LEADS VIEW ── -->
+      <div class="view" id="view-leads">
+        <div class="page-header">
+          <div class="page-title">All Leads</div>
+          <div class="page-sub">&gt; full lead database — manage and track</div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="search-input" id="search-input" placeholder="search name / email / source…" oninput="renderLeads()" />
+          </div>
+          <select class="filter-select" id="filter-status" onchange="renderLeads()">
+            <option value="">ALL STATUS</option>
+            <option value="new">NEW</option>
+            <option value="contacted">CONTACTED</option>
+            <option value="converted">CONVERTED</option>
+            <option value="lost">LOST</option>
+          </select>
+          <select class="filter-select" id="filter-source" onchange="renderLeads()">
+            <option value="">ALL SOURCES</option>
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Cold Outreach">Cold Outreach</option>
+            <option value="Event">Event</option>
+            <option value="Other">Other</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddModal()">+ NEW LEAD</button>
+        </div>
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>IDENTITY</th>
+                <th>PHONE</th>
+                <th>SOURCE</th>
+                <th>STATUS</th>
+                <th>NOTES</th>
+                <th>TIMESTAMP</th>
+                <th>OPS</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PIPELINE ── -->
+      <div class="view" id="view-pipeline">
+        <div class="page-header">
+          <div class="page-title">Pipeline</div>
+          <div class="page-sub">&gt; visual pipeline matrix</div>
+        </div>
+        <div class="pipeline-cols">
+          <div class="pipeline-col" style="border-top:2px solid var(--blue)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:#60a5fa">● NEW</span>
+              <span class="pipeline-count" id="pc-new">0</span>
+            </div>
+            <div id="pipe-new"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--amber)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:var(--amber)">● CONTACTED</span>
+              <span class="pipeline-count" id="pc-contacted">0</span>
+            </div>
+            <div id="pipe-contacted"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--green)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:var(--green)">● CONVERTED</span>
+              <span class="pipeline-count" id="pc-converted">0</span>
+            </div>
+            <div id="pipe-converted"></div>
+          </div>
+          <div class="pipeline-col" style="border-top:2px solid var(--red)">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title" style="color:var(--red)">● LOST</span>
+              <span class="pipeline-count" id="pc-lost">0</span>
+            </div>
+            <div id="pipe-lost"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-bg" id="lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">// ADD_NEW_LEAD</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="label">FULL_NAME *</label>
+          <input class="input" id="f-name" placeholder="Jane Smith" />
+        </div>
+        <div class="form-group">
+          <label class="label">EMAIL_ADDR *</label>
+          <input class="input" id="f-email" type="email" placeholder="jane@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="label">PHONE_NUM</label>
+          <input class="input" id="f-phone" placeholder="+1 555 000 0000" />
+        </div>
+        <div class="form-group">
+          <label class="label">SOURCE</label>
+          <select class="select" id="f-source">
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Cold Outreach">Cold Outreach</option>
+            <option value="Event">Event</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">STATUS</label>
+          <select class="select" id="f-status">
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">COMPANY</label>
+          <input class="input" id="f-company" placeholder="Acme Inc." />
+        </div>
+        <div class="form-group full">
+          <label class="label">INITIAL_NOTE</label>
+          <textarea class="textarea" id="f-note" placeholder="Any initial context or follow-up details…"></textarea>
+        </div>
+      </div>
+      <div id="notes-section" style="display:none">
+        <div class="notes-panel">
+          <h4>// FOLLOW_UP_NOTES</h4>
+          <div id="notes-list"></div>
+          <div class="note-add-row">
+            <input class="input" id="new-note-text" placeholder="append new note…" onkeydown="if(event.key==='Enter')addNote()" />
+            <button class="btn btn-primary btn-sm" onclick="addNote()">APPEND</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">CANCEL</button>
+      <button class="btn btn-primary" id="modal-save-btn" onclick="saveLead()">EXECUTE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// STATE
+let leads = JSON.parse(localStorage.getItem('crm_leads_cyber') || '[]');
+let editingId = null;
+let currentView = 'dashboard';
+
+function uid() { return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function fmt(d) { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function saveLeads() { localStorage.setItem('crm_leads_cyber', JSON.stringify(leads)); }
+
+// SEED
+if (!leads.length) {
+  leads = [
+    { id:uid(), name:'Sarah Johnson', email:'sarah@designco.com', phone:'+1 555 111 2222', source:'Website', status:'new', company:'Design Co', notes:[{text:'Came via contact form. Interested in branding.',date:fmt(new Date())}], added:fmt(new Date(Date.now()-86400000*5)) },
+    { id:uid(), name:'Marcus Lee', email:'marcus@techventures.io', phone:'+1 555 333 4444', source:'Referral', status:'contacted', company:'Tech Ventures', notes:[{text:'Referred by Tom. Call scheduled for next week.',date:fmt(new Date())}], added:fmt(new Date(Date.now()-86400000*3)) },
+    { id:uid(), name:'Priya Sharma', email:'priya@bloom.in', phone:'+91 98765 43210', source:'Social Media', status:'converted', company:'Bloom Ltd', notes:[{text:'Won the contract! Onboarding next Monday.',date:fmt(new Date())}], added:fmt(new Date(Date.now()-86400000*10)) },
+    { id:uid(), name:'Tom Bradley', email:'tom@agencyb.co', phone:'+44 7911 123456', source:'Cold Outreach', status:'lost', company:'Agency B', notes:[{text:'Went with a competitor. Follow up Q2.',date:fmt(new Date())}], added:fmt(new Date(Date.now()-86400000*7)) },
+    { id:uid(), name:'Elena Rossi', email:'elena@studioe.it', phone:'+39 02 1234567', source:'Event', status:'new', company:'Studio E', notes:[], added:fmt(new Date()) },
+  ];
+  saveLeads();
+}
+
+// AUTH
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  if (u==='admin' && p==='admin123') {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    refresh(); startClock();
+    setTimeout(()=>document.getElementById('login-screen').style.display='none', 500);
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('l-pass').value='';
+  }
+}
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('l-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout() {
+  document.getElementById('login-screen').style.display='flex';
+  setTimeout(()=>document.getElementById('login-screen').classList.remove('hidden'),10);
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('l-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+
+// CLOCK
+function startClock() {
+  const el = document.getElementById('clock');
+  function tick(){ el.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
+  tick(); setInterval(tick,1000);
+}
+
+// VIEWS
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  if(event && event.currentTarget) event.currentTarget.classList.add('active');
+  if(v==='leads'){ document.getElementById('filter-status').value=''; }
+  refresh();
+}
+
+function filterSidebar(status) {
+  showView('leads');
+  document.getElementById('filter-status').value = status;
+  renderLeads();
+}
+
+function refresh() {
+  updateStats(); updateSidebar();
+  if(currentView==='dashboard') renderDash();
+  if(currentView==='leads') renderLeads();
+  if(currentView==='pipeline') renderPipeline();
+}
+
+function countBy(s){ return leads.filter(l=>l.status===s).length; }
+
+function updateStats() {
+  document.getElementById('s-new').textContent = countBy('new');
+  document.getElementById('s-contacted').textContent = countBy('contacted');
+  document.getElementById('s-converted').textContent = countBy('converted');
+  document.getElementById('s-total').textContent = leads.length;
+}
+function updateSidebar() {
+  document.getElementById('sb-new').textContent = countBy('new');
+  document.getElementById('sb-contacted').textContent = countBy('contacted');
+  document.getElementById('sb-converted').textContent = countBy('converted');
+  document.getElementById('sb-lost').textContent = countBy('lost');
+  document.getElementById('sb-total').textContent = leads.length;
+}
+
+function badge(status) {
+  const map={new:'badge-new',contacted:'badge-contacted',converted:'badge-converted',lost:'badge-lost'};
+  const label={new:'NEW',contacted:'CONTACTED',converted:'CONVERTED',lost:'LOST'};
+  return `<span class="status-badge ${map[status]}"><span class="status-dot"></span>${label[status]}</span>`;
+}
+
+// DASHBOARD
+function renderDash() {
+  const tbody = document.getElementById('dash-tbody');
+  const recent = [...leads].sort((a,b)=>b.added.localeCompare(a.added)).slice(0,8);
+  if(!recent.length){ tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">◈</div><h3>// NO_DATA</h3><p>add your first lead to initialize</p></div></td></tr>`; return; }
+  tbody.innerHTML = recent.map(l=>`
+    <tr>
+      <td><div class="lead-name">${esc(l.name)}</div><div class="lead-email">${esc(l.email)}</div></td>
+      <td><span class="source-tag">${esc(l.source)}</span></td>
+      <td>${badge(l.status)}</td>
+      <td style="color:var(--muted);font-size:0.72rem;font-family:var(--mono)">${l.added}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn" onclick="openEditModal('${l.id}')" title="Edit">✎</button>
+        <button class="icon-btn del" onclick="deleteLead('${l.id}')" title="Delete">⌫</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// LEADS TABLE
+function renderLeads() {
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  const fs = document.getElementById('filter-status').value;
+  const fso = document.getElementById('filter-source').value;
+  let filtered = leads.filter(l=>{
+    const match = !q||l.name.toLowerCase().includes(q)||l.email.toLowerCase().includes(q)||(l.source||'').toLowerCase().includes(q)||(l.company||'').toLowerCase().includes(q);
+    return match && (!fs||l.status===fs) && (!fso||l.source===fso);
+  });
+  const tbody = document.getElementById('leads-tbody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">◈</div><h3>// NO_RECORDS</h3><p>adjust filters or add new leads</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(l=>`
+    <tr>
+      <td>
+        <div class="lead-name">${esc(l.name)}</div>
+        <div class="lead-email">${esc(l.email)}</div>
+        ${l.company?`<div style="font-size:0.66rem;color:var(--muted2);margin-top:2px;font-family:var(--mono)">${esc(l.company)}</div>`:''}
+      </td>
+      <td style="font-family:var(--mono);font-size:0.72rem;color:var(--muted)">${esc(l.phone||'—')}</td>
+      <td><span class="source-tag">${esc(l.source)}</span></td>
+      <td>
+        <select class="status-select status-${l.status}" onchange="quickStatus('${l.id}',this.value)">
+          <option value="new" ${l.status==='new'?'selected':''}>● NEW</option>
+          <option value="contacted" ${l.status==='contacted'?'selected':''}>● CONTACTED</option>
+          <option value="converted" ${l.status==='converted'?'selected':''}>● CONVERTED</option>
+          <option value="lost" ${l.status==='lost'?'selected':''}>● LOST</option>
+        </select>
+      </td>
+      <td style="font-size:0.72rem;color:var(--muted);font-family:var(--mono)">[${l.notes.length}]</td>
+      <td style="font-size:0.7rem;color:var(--muted);font-family:var(--mono)">${l.added}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn" onclick="openEditModal('${l.id}')" title="Edit">✎</button>
+        <button class="icon-btn del" onclick="deleteLead('${l.id}')" title="Delete">⌫</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// PIPELINE
+function renderPipeline() {
+  ['new','contacted','converted','lost'].forEach(s=>{
+    const cols = leads.filter(l=>l.status===s);
+    document.getElementById('pc-'+s).textContent = cols.length;
+    const container = document.getElementById('pipe-'+s);
+    if(!cols.length){ container.innerHTML=`<div style="text-align:center;padding:2rem;color:var(--muted2);font-size:0.7rem;font-family:var(--mono)">// empty</div>`; return; }
+    container.innerHTML = cols.map(l=>`
+      <div class="pipeline-card" onclick="openEditModal('${l.id}')">
+        <div class="pipeline-card-name">${esc(l.name)}</div>
+        <div class="pipeline-card-email">${esc(l.email)}</div>
+        <div><span class="pipeline-card-source">${esc(l.source)}</span></div>
+      </div>
+    `).join('');
+  });
+}
+
+// STATUS
+function quickStatus(id, newStatus) {
+  const l = leads.find(x=>x.id===id);
+  if(!l) return;
+  l.status = newStatus; saveLeads(); refresh();
+  showToast('STATUS_UPDATE → '+newStatus.toUpperCase(),'success');
+}
+
+// MODAL
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = '// ADD_NEW_LEAD';
+  document.getElementById('modal-save-btn').textContent = 'EXECUTE';
+  ['name','email','phone','company','note'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-source').value='Website';
+  document.getElementById('f-status').value='new';
+  document.getElementById('notes-section').style.display='none';
+  openModal();
+}
+
+function openEditModal(id) {
+  const l = leads.find(x=>x.id===id);
+  if(!l) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = '// EDIT_LEAD';
+  document.getElementById('modal-save-btn').textContent = 'UPDATE';
+  document.getElementById('f-name').value = l.name;
+  document.getElementById('f-email').value = l.email;
+  document.getElementById('f-phone').value = l.phone||'';
+  document.getElementById('f-company').value = l.company||'';
+  document.getElementById('f-source').value = l.source;
+  document.getElementById('f-status').value = l.status;
+  document.getElementById('f-note').value = '';
+  document.getElementById('notes-section').style.display='block';
+  renderNotes(l);
+  openModal();
+}
+
+function renderNotes(l) {
+  const list = document.getElementById('notes-list');
+  if(!l.notes.length){ list.innerHTML='<div class="no-notes">// no notes — append below</div>'; return; }
+  list.innerHTML = l.notes.map(n=>`
+    <div class="note-item">
+      <div class="note-text">${esc(n.text)}</div>
+      <div class="note-meta">// ${n.date}</div>
+    </div>
+  `).join('');
+}
+
+function addNote() {
+  const txt = document.getElementById('new-note-text').value.trim();
+  if(!txt||!editingId) return;
+  const l = leads.find(x=>x.id===editingId);
+  if(!l) return;
+  l.notes.push({text:txt,date:fmt(new Date())});
+  document.getElementById('new-note-text').value='';
+  saveLeads(); refresh(); renderNotes(l);
+  showToast('NOTE_APPENDED','success');
+}
+
+function saveLead() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  if(!name||!email){ showToast('ERR: name and email required','error'); return; }
+  const note = document.getElementById('f-note').value.trim();
+  if(editingId) {
+    const l = leads.find(x=>x.id===editingId);
+    l.name=name; l.email=email;
+    l.phone=document.getElementById('f-phone').value.trim();
+    l.company=document.getElementById('f-company').value.trim();
+    l.source=document.getElementById('f-source').value;
+    l.status=document.getElementById('f-status').value;
+    if(note) l.notes.push({text:note,date:fmt(new Date())});
+    showToast('LEAD_UPDATED','success');
+  } else {
+    leads.unshift({
+      id:uid(), name, email,
+      phone:document.getElementById('f-phone').value.trim(),
+      company:document.getElementById('f-company').value.trim(),
+      source:document.getElementById('f-source').value,
+      status:document.getElementById('f-status').value,
+      notes:note?[{text:note,date:fmt(new Date())}]:[],
+      added:fmt(new Date())
+    });
+    showToast('LEAD_INITIALIZED','success');
+  }
+  saveLeads(); closeModal(); refresh();
+}
+
+function deleteLead(id) {
+  if(!confirm('CONFIRM: Delete this record permanently?')) return;
+  leads = leads.filter(l=>l.id!==id);
+  saveLeads(); refresh();
+  showToast('RECORD_PURGED','error');
+}
+
+function openModal(){ document.getElementById('lead-modal').classList.add('open'); }
+function closeModal(){ document.getElementById('lead-modal').classList.remove('open'); editingId=null; }
+document.getElementById('lead-modal').addEventListener('click',e=>{if(e.target===document.getElementById('lead-modal'))closeModal();});
+
+// TOAST
+let toastTimer;
+function showToast(msg,type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show'+(type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
